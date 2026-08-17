@@ -1,0 +1,245 @@
+run:
+  # Время на анализ, увеличенный таймаут для крупных проектов
+  timeout: 5m
+  # Анализировать тестовые файлы
+  tests: false
+  # Пропустить каталоги
+  skip-dirs:
+    - vendor
+    - third_party
+    - testdata
+  # Пропустить сгенерированные файлы (например, protobuf)
+  skip-files:
+    - ".*\\.pb\\.go$"
+
+output:
+  # Цветной построчный вывод, самый информативный
+  format: colored-line-number
+  # Показывать предупреждения линтеров в выводе
+  print-issued-lines: true
+  # Показывать название линтера для каждого предупреждения
+  print-linter-name: true
+  # Не сортировать предупреждения (как нашли, так и выводим)
+  sort-results: true
+
+linters:
+  enable:
+    # ---------- Стандартные анализаторы ----------
+    - errcheck          # Проверка непроверенных ошибок
+    - gosimple          # Предложения по упрощению кода
+    - govet             # Официальный анализатор подозрительных конструкций
+    - ineffassign       # Обнаружение неэффективных присваиваний
+    - staticcheck       # Мощный набор проверок (соответствие стандартам, баги, производительность)
+    - typecheck         # Проверка типов и парсинг (аналог go vet)
+    - unused            # Поиск неиспользуемого кода
+
+    # ---------- Безопасность и корректность ----------
+    - bodyclose         # Проверка закрытия тела HTTP-ответа
+    - gosec             # Анализатор безопасности (уязвимости, небезопасные вызовы)
+    - noctx             # Проверка передачи контекста в HTTP-запросах
+    - rowserrcheck      # Проверка обработки ошибок в sql.Rows
+    - sqlclosecheck     # Проверка закрытия sql.Rows и sql.Stmt
+    - nilerr            # Обнаружение `return nil` при ненулевой ошибке
+    - nilnil            # Запрет одновременного возврата `nil, nil` вместо ошибки
+    - makezero          # Защита от неправильного использования make([]T, n) с последующим append
+
+    # ---------- Стиль и читаемость ----------
+    - misspell          # Поиск опечаток в строках и комментариях
+    - goconst           # Поиск повторяющихся строк, которые можно заменить константами
+    - gocritic          # Набор правил стиля, диагностики и производительности
+    - revive            # Замена golint: множество стилистических проверок
+    - whitespace        # Лишние пустые строки в начале/конце функций, выражений
+    - nlreturn          # Требование пустой строки перед return для улучшения читаемости
+    - wastedassign      # Бессмысленные присваивания, которые перезаписываются до использования
+    - dogsled           # Запрет на слишком много `_` в присваиваниях
+    - prealloc          # Предложение предварительно выделять память у срезов
+    - errname           # Проверка стиля именования переменных ошибок
+    - errorlint         # Правильная обработка ошибок (оборачивание, проверка типов)
+    - exhaustive        # Полнота switch-выражений для перечислений
+    - usestdlibvars     # Использовать константы из стандартной библиотеки (http.MethodGet, time.Weekday)
+    - importas          # Проверка консистентности псевдонимов импорта
+    - gocyclo           # Ограничение цикломатической сложности функций
+    - gocognit          # Ограничение когнитивной сложности функций
+    - funlen            # Ограничение длины функции (строк и операторов)
+    - dupl              # Поиск повторяющихся блоков кода
+    - depguard          # Контроль разрешённых/запрещённых зависимостей
+    - forbidigo         # Запрет на использование определённых вызовов (fmt.Print в коде)
+
+    # ---------- Глобальное состояние и инициализация ----------
+    - gochecknoglobals  # Запрет глобальных переменных (с исключениями)
+    - gochecknoinits    # Запрет функций init (кроме main)
+
+    # ---------- Тестирование ----------
+    - tparallel         # Рекомендация использовать t.Parallel() в тестах
+    - thelper           # Проверка вызова t.Helper() в тестовых вспомогательных функциях
+
+  # Не включаем линтеры, которые часто дают ложные срабатывания или перекрываются другими
+  disable:
+    - maligned          # Устарел, не нужен
+    - interfacer        # Устарел
+    - scopelint         # Устарел
+    - golint            # Заменён на revive
+    - varcheck          # Заменён на unused
+    - structcheck       # Заменён на unused
+    - deadcode          # Заменён на unused
+
+linters-settings:
+  # ---------- Настройки goconst ----------
+  goconst:
+    min-len: 3                # Минимальная длина повторяющейся строки
+    min-occurrences: 3        # Минимальное количество повторений для срабатывания
+    ignore-tests: false       # Проверять и в тестах
+    match-constant: true      # Игнорировать строки, совпадающие с константами
+
+  # ---------- Настройки gocritic ----------
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+      - opinionated
+      - experimental
+    disabled-checks:
+      - unnamedResult        # Допустимо возвращать безымянные значения
+
+  # ---------- Настройки revive ----------
+  revive:
+    ignore-generated-header: true
+    severity: warning
+    rules:
+      - name: package-comments
+      - name: exported
+        severity: error
+      - name: blank-imports
+      - name: context-as-argument
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: if-return
+      - name: increment-decrement
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: superfluous-else
+      - name: unused-parameter
+      - name: unreachable-code
+      - name: redefines-builtin-id
+
+  # ---------- Настройки gocyclo ----------
+  gocyclo:
+    min-complexity: 15       # Предупреждать при цикломатической сложности выше 15
+
+  # ---------- Настройки gocognit ----------
+  gocognit:
+    min-complexity: 25       # Предупреждать при когнитивной сложности выше 25
+
+  # ---------- Настройки funlen ----------
+  funlen:
+    lines: 60                # Максимум строк в функции
+    statements: 40           # Максимум операторов в функции
+
+  # ---------- Настройки dupl ----------
+  dupl:
+    threshold: 150           # Количество токенов, с которых дублирование считается проблемой
+
+  # ---------- Настройки dogsled ----------
+  dogsled:
+    max-blank-identifiers: 2 # Максимум допустимых `_` в одном присваивании
+
+  # ---------- Настройки nlreturn ----------
+  nlreturn:
+    block-size: 1            # Пустая строка перед return всегда, когда перед ним есть другой код
+
+  # ---------- Настройки whitespace ----------
+  whitespace:
+    multi-if: true
+    multi-func: true
+
+  # ---------- Настройки nilnil ----------
+  nilnil:
+    checked-types: ["error"] # Проверять только когда одним из nil является error
+
+  # ---------- Настройки exhaustive ----------
+  exhaustive:
+    default-signifies-exhaustive: true # Наличие default в switch означает полный охват enum
+
+  # ---------- Настройки gochecknoglobals ----------
+  gochecknoglobals:
+    # Глобальные переменные, которые допустимы (ошибки, регулярки, синглтоны)
+    ignore-tests: true
+    exclude-patterns:
+      - "^err.*"              # Глобальные переменные ошибок (errSomething)
+      - "^regexp\\.MustCompile" # Скомпилированные регулярные выражения
+      - "^sync\\."            # Синхронизационные примитивы (Once, Mutex)
+      - "^logger"             # Логгеры
+
+  # ---------- Настройки forbidigo ----------
+  forbidigo:
+    forbid:
+      - p: 'fmt\.Print.*'
+        msg: "Используйте логирование вместо fmt.Print*"
+      - p: 'log\.Print.*'
+        msg: "Используйте структурированное логирование"
+      - p: 'panic\('
+        msg: "Используйте возврат ошибки вместо panic"
+    exclude-godoc-examples: true
+    analyze-types: true
+
+  # ---------- Настройки depguard ----------
+  depguard:
+    rules:
+      main:
+        # Режим: strict – разрешены только явно указанные пакеты
+        list-mode: strict
+        files:
+          - "!$test"         # Не применять к тестовым файлам
+          - "!**/main.go"    # Не применять к main
+        allow:
+          - "$gostd"         # Вся стандартная библиотека
+          # Здесь перечислите разрешённые домены / пакеты вашего проекта
+          # - "github.com/your-org/**"
+        deny:
+          - pkg: "reflect"
+            desc: "Использование reflect запрещено, используйте кодогенерацию или строгую типизацию"
+          - pkg: "unsafe"
+            desc: "Прямое использование unsafe запрещено"
+
+  # ---------- Настройки wrapcheck ----------
+  wrapcheck:
+    # Оборачивание ошибок при передаче вверх, можно настроить исключения
+    # ignorePackageGlobs:
+    #   - "encoding/*"
+    #   - "database/sql"
+
+issues:
+  # Правила исключения для определённых файлов
+  exclude-rules:
+    # В тестах разрешаем длинные функции, глобальные переменные, дублирование
+    - path: _test\.go
+      linters:
+        - funlen
+        - gochecknoglobals
+        - gochecknoinits
+        - dupl
+        - goconst
+        - forbidigo      # В тестах можно использовать fmt.Print для отладки
+
+    # В main.go часто допустимы некоторые вольности
+    - path: main\.go
+      linters:
+        - forbidigo      # Точка входа может логировать через log
+        - gochecknoinits  # main.init() иногда нужен
+
+    # Исключаем сгенерированные protobuf-файлы из всех строгих проверок
+    - path: .*\.pb\.go$
+      linters:
+        - all
+
+  # Не лимитировать количество предупреждений
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  # Исключить известные ложные срабатывания
+  exclude-use-default: true
